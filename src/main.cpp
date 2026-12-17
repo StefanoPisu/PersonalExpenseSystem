@@ -1,6 +1,7 @@
 #include <iostream>
+#include <sqlite3.h>
 using namespace std;
-
+sqlite3* db;   // connetto al database 
 // Prototipi delle funzioni definite dopo main
 void mostraMenu();
 void gestisciCategorie();
@@ -10,7 +11,11 @@ void menuReport();
 
 int main() {
     int scelta;
-
+    if (sqlite3_open("spese.db", &db) != SQLITE_OK) {
+        cout << "Database non disponibile" << endl;
+        return 1;
+    }
+    sqlite3_exec(db, "PRAGMA foreign_keys = ON;", nullptr, nullptr, nullptr);
     cout << "Benvenuto nel sistema spese personali!" << endl;
 
     do {
@@ -26,7 +31,7 @@ int main() {
             default: cout << "Scelta non valida. Riprovare." << endl;
         }
     } while (scelta != 5);
-
+    sqlite3_close(db);
     return 0;
 }
 
