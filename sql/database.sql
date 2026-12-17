@@ -23,3 +23,11 @@ CREATE TABLE Spesa (
     descrizione  VARCHAR(100),
     FOREIGN KEY (categoria_id) REFERENCES Categoria(id)
 );
+CREATE TABLE Budget (
+    id           INTEGER PRIMARY KEY,
+    mese         CHAR(7) NOT NULL,
+    categoria_id INTEGER NOT NULL,
+    importo      DECIMAL(10,2) NOT NULL CHECK (importo > 0),
+    UNIQUE (mese, categoria_id),
+    FOREIGN KEY (categoria_id) REFERENCES Categoria(id)
+);
