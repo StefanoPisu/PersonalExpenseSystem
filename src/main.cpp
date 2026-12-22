@@ -24,8 +24,11 @@ int main() {
 
     do {
         mostraMenu();
-        cin >> scelta;
-
+        if (!(cin >> scelta)) {
+            cin.clear();
+            cin.ignore(1000, '\n');
+            scelta = 0;
+        }
         switch (scelta) {
             case 1: gestisciCategorie(); break;
             case 2: inserisciSpesa(); break;
@@ -56,6 +59,19 @@ void mostraMenu() {
 // Modulo 1: inserimento di una nuova categoria
 void gestisciCategorie() {
     cout << "--- Gestione Categorie ---" << endl;
+        string nome;
+    sqlite3_stmt* st;
+    cout << "Nome della nuova categoria: ";
+    cin.ignore();
+    getline(cin, nome);
+    sqlite3_prepare_v2(db, "INSERT INTO Categoria (nome) VALUES (?);", -1, &st, nullptr);
+    sqlite3_bind_text(st, 1, nome.c_str(), -1, SQLITE_TRANSIENT);
+    if (sqlite3_step(st) == SQLITE_DONE) {
+        cout << "Categoria inserita correttamente." << endl;
+    } else {
+        cout << "Errore: " << sqlite3_errmsg(db) << endl;
+    }
+    sqlite3_finalize(st);
 }
 
 // Modulo 2: inserimento di una spesa
