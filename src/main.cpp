@@ -8,6 +8,7 @@ void gestisciCategorie();
 void inserisciSpesa();
 void definisciBudget();
 void menuReport();
+void reportTotaliCategoria();
 
 int main() {
     int scelta;
@@ -67,4 +68,20 @@ void definisciBudget() {
 // Modulo 4: sottomenu dei report
 void menuReport() {
     cout << "--- Visualizza Report ---" << endl;
+        reportTotaliCategoria();
+}
+// Report 1: totale delle spese per categoria
+void reportTotaliCategoria() {
+    sqlite3_stmt* st;
+    sqlite3_prepare_v2(db,
+        "SELECT C.nome, SUM(S.importo) AS totale "
+        "FROM Spesa S, Categoria C "
+        "WHERE S.categoria_id = C.id "
+        "GROUP BY C.nome "
+        "ORDER BY totale DESC;", -1, &st, nullptr);
+    cout << "Totale delle spese per categoria" << endl;
+    while (sqlite3_step(st) == SQLITE_ROW) {
+        cout << sqlite3_column_text(st, 0) << ": " << sqlite3_column_double(st, 1) << " euro" << endl;
+    }
+    sqlite3_finalize(st);
 }
