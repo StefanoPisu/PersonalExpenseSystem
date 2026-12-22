@@ -1,4 +1,5 @@
 #include <iostream>
+#include <string>
 #include <sqlite3.h>
 using namespace std;
 sqlite3* db;   // connetto al database 
@@ -10,6 +11,7 @@ void definisciBudget();
 void menuReport();
 void reportTotaliCategoria();
 void reportElencoSpese();
+void reportBudgetMese();
 
 int main() {
     int scelta;
@@ -77,6 +79,7 @@ void menuReport() {
     cin >> scelta;
     switch (scelta) {
         case 1: reportTotaliCategoria(); break;
+        case 2: reportBudgetMese(); break;
         case 3: reportElencoSpese(); break;
         default: cout << "Scelta non valida. Riprovare." << endl;
     }
@@ -93,6 +96,34 @@ void reportTotaliCategoria() {
     cout << "Totale delle spese per categoria" << endl;
     while (sqlite3_step(st) == SQLITE_ROW) {
         cout << sqlite3_column_text(st, 0) << ": " << sqlite3_column_double(st, 1) << " euro" << endl;
+    }
+    sqlite3_finalize(st);
+}
+// Report 2: budget e speso di un mese
+void reportBudgetMese() {
+    string mese;
+    cout << "Mese (AAAA-MM): ";
+    cin >> mese;
+    string filtro = mese + "%";
+    sqlite3_stmt* st;
+    sqlite3_prepare_v2(db,
+        "SELECT C.nome, B.importo, SUM(S.importo) "
+        "FROM Budget B, Categoria C "
+        "LEFT JOIN Spesa S ON S.categoria_id = B.categoria_id AND S.data LIKE ? "
+        "WHERE C.id = B.categoria_id AND B.mese = ? "
+        "GROUP BY C.nome;", -1, &st, nullptr);
+    sqlite3_bind_text(st, 1, filtro.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(st, 2, mese.c_str(), -1, SQLITE_TRANSIENT);
+    cout << "Budget e speso del mese " << mese << endl;
+    while (sqlite3_step(st) == SQLITE_ROW) {
+        double budget = sqlite3_column_double(st, 1);
+        double speso = sqlite3_column_double(st, 2);
+        cout << sqlite3_column_text(st, 0) << ": budget " << budget << " euro, speso " << speso << " euro" << endl;
+        if (speso > budget) {
+            cout << "  Stato: SUPERAMENTO BUDGET" << endl;
+        } else {
+            cout << "  Stato: entro il budget" << endl;
+        }
     }
     sqlite3_finalize(st);
 }
