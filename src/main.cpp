@@ -114,6 +114,36 @@ void inserisciSpesa() {
 // Modulo 3: budget mensile per categoria
 void definisciBudget() {
     cout << "--- Definisci Budget Mensile ---" << endl;
+        string mese;
+    int categoriaId;
+    double importo;
+    sqlite3_stmt* st;
+
+    sqlite3_prepare_v2(db, "SELECT id, nome FROM Categoria ORDER BY id;", -1, &st, nullptr);
+    while (sqlite3_step(st) == SQLITE_ROW) {
+        cout << sqlite3_column_int(st, 0) << ". " << sqlite3_column_text(st, 1) << endl;
+    }
+    sqlite3_finalize(st);
+
+    cout << "Mese (AAAA-MM): ";
+    cin >> mese;
+    cout << "Numero della categoria: ";
+    cin >> categoriaId;
+    cout << "Importo del budget: ";
+    cin >> importo;
+
+    sqlite3_prepare_v2(db,
+        "INSERT INTO Budget (mese, categoria_id, importo) VALUES (?, ?, ?) "
+        "ON CONFLICT (mese, categoria_id) DO UPDATE SET importo = excluded.importo;", -1, &st, nullptr);
+    sqlite3_bind_text(st, 1, mese.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(st, 2, categoriaId);
+    sqlite3_bind_double(st, 3, importo);
+    if (sqlite3_step(st) == SQLITE_DONE) {
+        cout << "Budget mensile salvato correttamente." << endl;
+    } else {
+        cout << "Errore: " << sqlite3_errmsg(db) << endl;
+    }
+    sqlite3_finalize(st);
 }
 
 // Modulo 4: sottomenu dei report
