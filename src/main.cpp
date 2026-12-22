@@ -61,6 +61,38 @@ void gestisciCategorie() {
 // Modulo 2: inserimento di una spesa
 void inserisciSpesa() {
     cout << "--- Inserisci Spesa ---" << endl;
+        string data, descrizione;
+    double importo;
+    int categoriaId;
+    sqlite3_stmt* st;
+
+    sqlite3_prepare_v2(db, "SELECT id, nome FROM Categoria ORDER BY id;", -1, &st, nullptr);
+    while (sqlite3_step(st) == SQLITE_ROW) {
+        cout << sqlite3_column_int(st, 0) << ". " << sqlite3_column_text(st, 1) << endl;
+    }
+    sqlite3_finalize(st);
+
+    cout << "Data (AAAA-MM-GG): ";
+    cin >> data;
+    cout << "Importo: ";
+    cin >> importo;
+    cout << "Numero della categoria: ";
+    cin >> categoriaId;
+    cout << "Descrizione (facoltativa): ";
+    cin.ignore();
+    getline(cin, descrizione);
+
+    sqlite3_prepare_v2(db, "INSERT INTO Spesa (data, importo, categoria_id, descrizione) VALUES (?, ?, ?, ?);", -1, &st, nullptr);
+    sqlite3_bind_text(st, 1, data.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_double(st, 2, importo);
+    sqlite3_bind_int(st, 3, categoriaId);
+    sqlite3_bind_text(st, 4, descrizione.c_str(), -1, SQLITE_TRANSIENT);
+    if (sqlite3_step(st) == SQLITE_DONE) {
+        cout << "Spesa inserita correttamente." << endl;
+    } else {
+        cout << "Errore: " << sqlite3_errmsg(db) << endl;
+    }
+    sqlite3_finalize(st);
 }
 
 // Modulo 3: budget mensile per categoria
