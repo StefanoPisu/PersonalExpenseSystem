@@ -44,6 +44,6 @@ Per compilare e avviare (su Mac con clang++):
 
 ## Video
 
-(link al video)
+[Video dimostrativo](demo.mov)
 
 Stefano Pisu
